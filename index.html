@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>DriveSpeak — Angielski w aucie (Hands-Free)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Slim Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="liveDot"></span>
+        <span class="brand-title">DriveSpeak</span>
+      </div>
+
+      <div class="srs-pills" id="srsPills" title="Stan powtórek SRS">
+        <span class="pill pill-due">📬 <strong id="statDue">0</strong></span>
+        <span class="pill pill-new">🆕 <strong id="statNew">0</strong></span>
+        <span class="pill pill-today">🔥 <strong id="statToday">0</strong></span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="btnOpenDecks" aria-label="Tematy i własne zwroty">📚</button>
+        <button type="button" class="icon-btn" id="btnOpenSettings" aria-label="Ustawienia">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 3 Hands-Free Modes Switcher -->
+    <nav class="mode-bar" aria-label="Tryb nauki w trasie">
+      <button type="button" class="mode-btn active" data-mode="active">
+        <span>🎙️ Trener</span>
+        <small>Mówisz sam</small>
+      </button>
+      <button type="button" class="mode-btn" data-mode="shadowing">
+        <span>🗣️ Powtarzaj</span>
+        <small>Za lektorem</small>
+      </button>
+      <button type="button" class="mode-btn" data-mode="passive">
+        <span>📻 Radio</span>
+        <small>Bez mikrofonu</small>
+      </button>
+    </nav>
+
+    <!-- Zero-Look Car Cockpit (supports blind swipe left/right/up) -->
+    <main class="cockpit" id="cockpitZone">
+      <section class="phrase-card" id="phraseCard">
+        <div class="card-meta">
+          <span class="badge-cat" id="cardCatBadge">🚗 Gotowy do trasy</span>
+          <span class="badge-bucket" id="cardBucketBadge">HANDS-FREE</span>
+        </div>
+
+        <p class="phrase-pl" id="phrasePl">
+          Naciśnij START przed ruszeniem — dalej mówisz wyłącznie głosem lub sterujesz z kierownicy.
+        </p>
+
+        <div class="phrase-en-wrap" id="phraseEnWrap">
+          <p class="phrase-en hidden-answer" id="phraseEn">Press START before driving — completely hands-free.</p>
+        </div>
+
+        <div class="transcript-box" id="transcriptBox" hidden>
+          <span class="transcript-icon">🎙️</span>
+          <span class="transcript-text" id="transcriptText"></span>
+        </div>
+      </section>
+
+      <!-- Giant Central Voice Orb (Blind Tap = Start / Pause) -->
+      <div class="orb-section">
+        <button type="button" class="voice-orb phase-idle" id="btnVoiceOrb" aria-label="Start lub Pauza">
+          <span class="orb-ring"></span>
+          <span class="orb-icon" id="orbIcon">▶</span>
+          <span class="orb-title" id="orbTitle">START JAZDY</span>
+        </button>
+
+        <div class="status-readout">
+          <div class="status-main" id="statusMain">Gotowy do jazdy</div>
+          <div class="status-sub" id="statusSub">Gesty: przesuń ← powtórz • → dalej • ↑ podpowiedź</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Giant 4-Button Car Bottom Dock -->
+    <footer class="car-dock">
+      <button type="button" class="dock-btn" id="btnRepeat">
+        <span class="dock-ico">🔁</span>
+        <span class="dock-lbl">Powtórz</span>
+      </button>
+      <button type="button" class="dock-btn" id="btnHint">
+        <span class="dock-ico">💡</span>
+        <span class="dock-lbl">Podpowiedź</span>
+      </button>
+      <button type="button" class="dock-btn" id="btnSlower">
+        <span class="dock-ico">🐢</span>
+        <span class="dock-lbl" id="lblSpeed">Tempo 95%</span>
+      </button>
+      <button type="button" class="dock-btn dock-next" id="btnSkip">
+        <span class="dock-ico">⏭️</span>
+        <span class="dock-lbl">Dalej</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ======================== DECKS & CUSTOM PHRASES MODAL ======================== -->
+  <div class="modal-backdrop" id="modalDecks" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>📚 Tematy, poziomy i własne zdania</h2>
+        <button type="button" class="close-btn" data-close="modalDecks">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="deck-stats-banner" id="deckStatsBanner"></div>
+
+        <h3>Kategorie w trasie</h3>
+        <div class="chip-grid" id="categoryChips"></div>
+
+        <h3>Poziom trudności</h3>
+        <div class="level-row" id="levelChips"></div>
+
+        <hr class="divider" />
+
+        <h3>⭐ Dodaj własne zdanie</h3>
+        <form id="formAddCustom" class="custom-form">
+          <input type="text" id="inputCustomPl" placeholder="Po polsku (np. Prześlę raport jutro rano)" required />
+          <input type="text" id="inputCustomEn" placeholder="Po angielsku (np. I'll send the report tomorrow morning)" required />
+          <div class="form-row">
+            <select id="selectCustomLevel">
+              <option value="A2">Poziom A2</option>
+              <option value="B1" selected>Poziom B1</option>
+              <option value="B2">Poziom B2</option>
+              <option value="C1">Poziom C1</option>
+            </select>
+            <button type="submit" class="primary-btn">+ Dodaj do puli</button>
+          </div>
+        </form>
+
+        <details class="batch-details">
+          <summary>📋 Wklej listę zdań hurtowo (Polski | Angielski)</summary>
+          <textarea id="textareaBatch" rows="4" placeholder="Każda linia w formacie:&#10;Spotkajmy się za godzinę | Let's meet in an hour&#10;Proszę wysłać fakturę | Please send the invoice"></textarea>
+          <button type="button" class="secondary-btn" id="btnImportBatch">Zaimportuj listę</button>
+        </details>
+
+        <div id="customListWrap" class="custom-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== SETTINGS & CAR GUIDE MODAL ======================== -->
+  <div class="modal-backdrop" id="modalSettings" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>⚙️ Ustawienia auta i dźwięku</h2>
+        <button type="button" class="close-btn" data-close="modalSettings">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="guide-box">
+          <strong>🚘 Obsługa bez dotykania ekranu:</strong>
+          <ul>
+            <li><strong>Komendy głosowe</strong> (gdy mikrofon słucha): powiedz <code>"repeat"</code> (powtórz), <code>"hint"</code> (podpowiedź), <code>"skip"</code> (dalej) lub <code>"pause"</code> (pauza).</li>
+            <li><strong>Przyciski na kierownicy (Bluetooth):</strong> <code>⏭</code> następne zdanie, <code>⏮</code> powtórz, <code>⏯</code> pauza/wznów.</li>
+            <li><strong>Gesty bez patrzenia:</strong> przesuń palcem po ekranie w prawo (dalej), w lewo (powtórz) lub w górę (podpowiedź).</li>
+          </ul>
+        </div>
+
+        <label class="setting-row">
+          <span>Akcent lektora i rozpoznawania</span>
+          <select id="setEnLang">
+            <option value="en-US">🇺🇸 Amerykański (en-US)</option>
+            <option value="en-GB">🇬🇧 Brytyjski (en-GB)</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <span>Tempo lektora EN: <strong id="valRateEn">95%</strong></span>
+          <input type="range" id="setRateEn" min="0.75" max="1.20" step="0.05" value="0.95" />
+        </label>
+
+        <label class="setting-row">
+          <span>Czas na odpowiedź głosową: <strong id="valListenSec">8 s</strong></span>
+          <input type="range" id="setListenSec" min="5" max="13" step="1" value="8" />
+        </label>
+
+        <label class="setting-row">
+          <span>Bufor Bluetooth (A2DP → Mikrofon): <strong id="valBtDelay">480 ms</strong></span>
+          <input type="range" id="setBtDelay" min="250" max="1000" step="50" value="480" />
+        </label>
+
+        <label class="setting-row">
+          <span>Czas na pomyślenie (Tryb Radio): <strong id="valPassiveSec">4 s</strong></span>
+          <input type="range" id="setPassiveSec" min="2" max="8" step="1" value="4" />
+        </label>
+
+        <div class="btn-pair">
+          <button type="button" class="secondary-btn" id="btnTestAudio">🔊 Test głosu PL/EN</button>
+          <button type="button" class="secondary-btn" id="btnInstallPwa" hidden>📲 Zainstaluj PWA</button>
+        </div>
+
+        <hr class="divider" />
+
+        <h3>💾 Kopia zapasowa postępów SRS</h3>
+        <div class="btn-pair">
+          <button type="button" class="secondary-btn" id="btnExportJson">Eksportuj JSON</button>
+          <label class="secondary-btn file-btn">
+            Importuj JSON
+            <input type="file" id="inputImportJson" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toastBanner" hidden></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
