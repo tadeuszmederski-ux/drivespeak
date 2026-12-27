@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drivespeak-pwa-v1';
+const CACHE_NAME = 'drivespeak-pwa-v4';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,8 @@ const SHELL_ASSETS = [
   './src/audio.js',
   './src/matcher.js',
   './src/srs.js',
-  './src/data/phrases.js'
+  './src/data/phrases.js',
+  './src/data/phrases_packs.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,4 +1,9 @@
 // Practical spoken English curriculum tailored for hands-free car training
+// Built-in Pack 1 (96 foundation sentences) + Progressive Packs 2 & 3 (180 expansion sentences = 276 total!)
+
+import { EXPANSION_PHRASES } from './phrases_packs.js';
+
+export const MAX_PACK_STAGE = 3;
 
 export const CATEGORIES = [
   { id: 'travel', name: 'Podróż i droga', icon: '🚗', desc: 'Samochód, lotnisko, hotel, nawigacja' },
@@ -9,7 +14,7 @@ export const CATEGORIES = [
   { id: 'custom', name: 'Własne zwroty', icon: '⭐', desc: 'Dodane przez Ciebie zdania i słówka' }
 ];
 
-export const BUILTIN_PHRASES = [
+const PACK1_PHRASES = [
   // ======================== 🚗 TRAVEL & DRIVING ========================
   {
     id: 'tr-01', cat: 'travel', level: 'A2',
@@ -106,6 +111,18 @@ export const BUILTIN_PHRASES = [
     pl: 'Poproszę rachunek z numerem NIP mojej firmy.',
     en: "Could I get an invoice with my company's VAT number?",
     accepted: ['Can I have an invoice with my company tax number', 'Please issue an invoice with my VAT number']
+  },
+  {
+    id: 'tr-17', cat: 'travel', level: 'C1',
+    pl: 'Gdyby nie objazd na autostradzie, dotarlibyśmy na miejsce z dużym zapasem czasu.',
+    en: 'Had it not been for the highway detour, we would have arrived with plenty of time to spare.',
+    accepted: ['If it had not been for the motorway detour we would have arrived with plenty of time to spare']
+  },
+  {
+    id: 'tr-18', cat: 'travel', level: 'C1',
+    pl: 'Biorąc pod uwagę warunki drogowe, bezpieczniej będzie przełożyć wyjazd na jutro świcie.',
+    en: 'Given the road conditions, it would be safer to postpone the departure until dawn tomorrow.',
+    accepted: ['Considering the road conditions it will be safer to delay our trip until early tomorrow morning']
   },
 
   // ======================== 💬 EVERYDAY CONVERSATIONS ========================
@@ -217,6 +234,18 @@ export const BUILTIN_PHRASES = [
     en: "Let's take that into account when making the final decision.",
     accepted: ["Let's keep that in mind when we make the final decision"]
   },
+  {
+    id: 'ev-19', cat: 'everyday', level: 'C1',
+    pl: 'Z perspektywy czasu widzę, że niepotrzebnie martwiliśmy się na zapas.',
+    en: 'In hindsight, I can see we were worrying unnecessarily ahead of time.',
+    accepted: ['Looking back I see that we worried needlessly in advance']
+  },
+  {
+    id: 'ev-20', cat: 'everyday', level: 'C1',
+    pl: 'Mało prawdopodobne, żeby zmienili zdanie na tak późnym etapie.',
+    en: 'They are unlikely to have a change of heart at such a late stage.',
+    accepted: ['It is unlikely that they will change their minds this late in the game']
+  },
 
   // ======================== 💼 BUSINESS & MEETINGS ========================
   {
@@ -327,6 +356,24 @@ export const BUILTIN_PHRASES = [
     en: 'That is a compromise that should be acceptable to both sides.',
     accepted: ['This is a middle ground acceptable to both parties']
   },
+  {
+    id: 'bz-19', cat: 'business', level: 'A2',
+    pl: 'Mam dziś dwa spotkania online po południu.',
+    en: 'I have two online meetings this afternoon.',
+    accepted: ['I have got two online calls this afternoon']
+  },
+  {
+    id: 'bz-20', cat: 'business', level: 'A2',
+    pl: 'Proszę o potwierdzenie otrzymania mojego maila.',
+    en: 'Please confirm that you received my email.',
+    accepted: ['Could you confirm receipt of my email', 'Please let me know you got my email']
+  },
+  {
+    id: 'bz-21', cat: 'business', level: 'C1',
+    pl: 'Zanim podejmiemy wiążące zobowiązania, musimy ocenić ryzyko finansowe.',
+    en: 'Before making any binding commitments, we need to assess the financial exposure.',
+    accepted: ['Prior to making binding commitments we must evaluate the financial risk']
+  },
 
   // ======================== 🏭 AUDITS, SITE VISITS & ENGINEERING ========================
   {
@@ -425,6 +472,24 @@ export const BUILTIN_PHRASES = [
     en: "I'll send the draft report for review by the end of this week.",
     accepted: ['I will share the draft audit report by Friday']
   },
+  {
+    id: 'au-17', cat: 'audits', level: 'A2',
+    pl: 'Proszę założyć kask ochronny i kamizelkę odblaskową.',
+    en: 'Please put on a safety helmet and a high-visibility vest.',
+    accepted: ['Please wear a hard hat and a reflective vest']
+  },
+  {
+    id: 'au-18', cat: 'audits', level: 'A2',
+    pl: 'Gdzie znajduje się główne wyjście ewakuacyjne z tej hali?',
+    en: 'Where is the main emergency exit from this hall?',
+    accepted: ['Where is the nearest fire exit in this building']
+  },
+  {
+    id: 'au-19', cat: 'audits', level: 'C1',
+    pl: 'Brak systematycznego nadzoru nad podwykonawcami może skutkować poważną niezgodnością.',
+    en: 'A lack of systematic oversight of subcontractors could result in a major nonconformity.',
+    accepted: ['Insufficient supervision of contractors may lead to a major non-conformity']
+  },
 
   // ======================== 🔥 PHRASAL VERBS & NATURAL FLUENCY ========================
   {
@@ -522,5 +587,22 @@ export const BUILTIN_PHRASES = [
     pl: 'Na razie zostawmy to tak, jak jest, i zobaczymy, jak zadziała.',
     en: "For the time being, let's leave it as it is and see how it plays out.",
     accepted: ["For now let's keep it as is and see how it works"]
+  },
+  {
+    id: 'fl-17', cat: 'fluency', level: 'A2',
+    pl: 'Poczekaj chwilę, zaraz sprawdzę to w kalendarzu.',
+    en: 'Hold on a second, I will check my calendar right now.',
+    accepted: ["Hang on a minute I'll check it in my calendar"]
+  },
+  {
+    id: 'fl-18', cat: 'fluency', level: 'A2',
+    pl: 'O której godzinie zwykle zaczynasz i kończysz pracę?',
+    en: 'What time do you usually start and finish work?',
+    accepted: ['When do you normally start and get off work']
   }
+];
+
+export const BUILTIN_PHRASES = [
+  ...PACK1_PHRASES.map((p) => ({ ...p, pack: 1 })),
+  ...EXPANSION_PHRASES
 ];

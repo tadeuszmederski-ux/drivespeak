@@ -187,6 +187,43 @@ export function detectVoiceCommand(transcripts) {
     if (words.some((w) => ['slower', 'slow', 'wolniej'].includes(w))) {
       return 'slower';
     }
+    if (words.length <= 2 && words.some((w) => ['test', 'egzamin', 'sprawdzian'].includes(w))) {
+      return 'test';
+    }
+  }
+  return null;
+}
+
+/**
+ * Parse a spoken Polish or English answer when DriveSpeak asks for today's lesson duration
+ * (e.g. "10 minut", "piętnaście", "dwadzieścia", "bez limitu", "test").
+ */
+export function detectSpokenLessonChoice(transcripts) {
+  if (!Array.isArray(transcripts) || transcripts.length === 0) return null;
+  const wordToMin = [
+    [['test', 'sprawdzian', 'egzamin'], 'test'],
+    [['bez limitu', 'ciągła', 'ciagla', 'unlimited', 'no limit', 'zero'], 0],
+    [['5', 'pięć', 'piec', 'five'], 5],
+    [['10', 'dziesięć', 'dziesiec', 'ten'], 10],
+    [['15', 'piętnaście', 'pietnascie', 'kwadrans', 'fifteen'], 15],
+    [['20', 'dwadzieścia', 'dwadziescia', 'twenty'], 20],
+    [['25', 'dwadzieścia pięć', 'dwadziescia piec', 'twenty five'], 25],
+    [['30', 'trzydzieści', 'trzydziesci', 'pół godziny', 'pol godziny', 'thirty'], 30],
+    [['40', 'czterdzieści', 'czterdziesci', 'forty'], 40],
+    [['45', 'czterdzieści pięć', 'forty five'], 45],
+    [['tak', 'ok', 'dobrze', 'start', 'jedziemy', 'proponowany', 'yes'], 'accept']
+  ];
+
+  for (const raw of transcripts) {
+    const clean = String(raw || '').toLowerCase().trim();
+    const numMatch = clean.match(/\b(5|10|12|15|20|25|30|35|40|45|60)\b/);
+    if (numMatch) return Number(numMatch[1]);
+
+    for (const [patterns, val] of wordToMin) {
+      if (patterns.some((p) => clean.includes(p))) {
+        return val;
+      }
+    }
   }
   return null;
 }
@@ -247,4 +284,39 @@ export function buildSpokenHint(enText) {
   const words = String(enText || '').trim().split(/\s+/);
   const count = Math.max(2, Math.min(4, Math.ceil(words.length * 0.4)));
   return words.slice(0, count).join(' ');
+}
+
+/**
+ * Detect if microphone accidentally picked up a GPS Navigation turn-by-turn voice prompt
+ * (Google Maps / Waze / Yanosik) from car speakers instead of the user's English answer.
+ */
+export function detectNavigationSpeechBleed(transcripts, card) {
+  if (!Array.isArray(transcripts) || transcripts.length === 0) return false;
+  const targetLower = `${card?.en || ''} ${(card?.accepted || []).join(' ')}`.toLowerCase();
+
+  const navPatterns = [
+    /\bturn (left|right) onto\b/,
+    /\bat the roundabout\b/,
+    /\btake the (first|second|third|fourth) exit\b/,
+    /\bin (one|two|three|four|five|six|eight|\d+) hundred (meters|metres|feet|yards)\b/,
+    /\bkeep (left|right) at the fork\b/,
+    /\brecalculating route\b/,
+    /\bspeed camera ahead\b/,
+    /\b(skręć|skrec) w (prawo|lewo)\b/,
+    /\bna rondzie\b/,
+    /\bzjedź|zjedz\b.*\bzjazdem\b/,
+    /\bfotoradar\b/,
+    /\bkontrola prędkości\b/,
+    /\btrzymaj się (lewego|prawego) pasa\b/
+  ];
+
+  for (const raw of transcripts) {
+    const clean = String(raw || '').toLowerCase();
+    for (const pat of navPatterns) {
+      if (pat.test(clean) && !pat.test(targetLower)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }

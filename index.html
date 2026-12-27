@@ -28,6 +28,10 @@
       </div>
 
       <div class="top-actions">
+        <button type="button" class="icon-btn icon-btn-badge" id="btnOpenProgress" aria-label="Testy postępów i adaptacja">
+          🎯
+          <span class="badge-dot" id="testDueDot" hidden></span>
+        </button>
         <button type="button" class="icon-btn" id="btnOpenDecks" aria-label="Tematy i własne zwroty">📚</button>
         <button type="button" class="icon-btn" id="btnOpenSettings" aria-label="Ustawienia">⚙️</button>
       </div>
@@ -49,6 +53,19 @@
       </button>
     </nav>
 
+    <!-- Lesson Timer & Test / Adaptation Status Strip -->
+    <div class="lesson-strip" id="lessonStrip">
+      <button type="button" class="strip-pill" id="btnLessonTimePill" title="Ustaw lub zmień czas jednej lekcji">
+        <span id="lblLessonTimer">⏱️ Lekcja: 15 min</span>
+      </button>
+      <button type="button" class="strip-pill strip-pill-adapt" id="btnTestStatusPill" title="Moduł testowy i dopasowanie ćwiczeń">
+        <span id="lblTestStatus">🎯 Test poziomu</span>
+      </button>
+      <div class="lesson-progress-track" id="lessonProgressTrack" hidden>
+        <div class="lesson-progress-fill" id="lessonProgressFill"></div>
+      </div>
+    </div>
+
     <!-- Zero-Look Car Cockpit (supports blind swipe left/right/up) -->
     <main class="cockpit" id="cockpitZone">
       <section class="phrase-card" id="phraseCard">
@@ -58,7 +75,7 @@
         </div>
 
         <p class="phrase-pl" id="phrasePl">
-          Naciśnij START przed ruszeniem — dalej mówisz wyłącznie głosem lub sterujesz z kierownicy.
+          Naciśnij START przed ruszeniem — wybierz proponowany czas lekcji lub zrób krótki test postępów.
         </p>
 
         <div class="phrase-en-wrap" id="phraseEnWrap">
@@ -68,6 +85,13 @@
         <div class="transcript-box" id="transcriptBox" hidden>
           <span class="transcript-icon">🎙️</span>
           <span class="transcript-text" id="transcriptText"></span>
+        </div>
+
+        <!-- Fallback Self-Check Bar (shown only during Test if browser has no Web Speech mic) -->
+        <div class="self-grade-bar" id="selfGradeBar" hidden>
+          <button type="button" class="self-btn self-miss" data-self-score="25">❌ Nie wiedziałem</button>
+          <button type="button" class="self-btn self-close" data-self-score="65">🟡 Prawie</button>
+          <button type="button" class="self-btn self-good" data-self-score="95">✅ Powiedziałem</button>
         </div>
       </section>
 
@@ -107,6 +131,139 @@
     </footer>
   </div>
 
+  <!-- ======================== PRE-START LESSON DURATION & TEST PROMPT MODAL ======================== -->
+  <div class="modal-backdrop" id="modalPreStart" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>⏱️ Ile masz dziś czasu na lekcję?</h2>
+        <button type="button" class="close-btn" data-close="modalPreStart">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Periodic Test Due Callout -->
+        <div class="test-due-callout" id="preStartTestCallout" hidden>
+          <div class="callout-title">🎯 Czas na okresowy Test Postępów!</div>
+          <p id="preStartTestReason">Sprawdźmy postępy w 8 krótkich zdaniach (~3 min), aby dopasować kolejne ćwiczenia.</p>
+          <button type="button" class="amber-btn" id="btnPreStartRunTest">🎯 Zrób teraz Test Postępów (~3 min)</button>
+        </div>
+
+        <!-- Proposed Lesson Duration Box -->
+        <div class="proposal-card">
+          <div class="proposal-head">
+            <span>💡 Propozycja na dziś:</span>
+            <strong id="proposalBadge">15 min (~18 zdań)</strong>
+          </div>
+          <p id="proposalReason" class="proposal-reason"></p>
+        </div>
+
+        <h3>Wybierz czas dzisiejszej lekcji</h3>
+        <div class="duration-grid" id="durationPresetGrid"></div>
+
+        <div class="custom-duration-row">
+          <span>Własny czas trasy:</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="btnDurMinus">−</button>
+            <strong id="lblCustomDur">15 min</strong>
+            <button type="button" class="step-btn" id="btnDurPlus">+</button>
+          </div>
+        </div>
+
+        <div class="btn-pair">
+          <button type="button" class="primary-btn btn-lg" id="btnConfirmStartLesson">🚗 Start lekcji (15 min)</button>
+        </div>
+
+        <button type="button" class="secondary-btn" id="btnVoiceAskDuration">
+          🎙️ Zapytaj mnie głosem (Hands-Free)
+        </button>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkAskDurationEachTime" checked />
+          <span>Proponuj i pytaj o czas przed rozpoczęciem każdej nowej lekcji</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== LESSON COMPLETE SUMMARY MODAL ======================== -->
+  <div class="modal-backdrop" id="modalLessonDone" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>🏁 Lekcja ukończona!</h2>
+        <button type="button" class="close-btn" data-close="modalLessonDone">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="summary-hero" id="lessonDoneStats"></div>
+
+        <div class="test-due-callout" id="lessonDoneTestPrompt" hidden>
+          <div class="callout-title">🎯 Czas ocenić postępy!</div>
+          <p>Ukończyłeś serię lekcji. Zrób krótki Test Postępów (~3 min), a DriveSpeak dostosuje trudność i tematy ćwiczeń.</p>
+          <button type="button" class="amber-btn" id="btnLessonDoneRunTest">🎯 Uruchom Test Postępów</button>
+        </div>
+
+        <div class="btn-pair">
+          <button type="button" class="secondary-btn" id="btnExtendLesson5">➕ Jeszcze +5 min</button>
+          <button type="button" class="primary-btn" data-close="modalLessonDone">✅ Koniec na dziś</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== PROGRESS TESTS & EXERCISE ADAPTATION MODAL ======================== -->
+  <div class="modal-backdrop" id="modalProgress" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>🎯 Testy postępów i adaptacja ćwiczeń</h2>
+        <button type="button" class="close-btn" data-close="modalProgress">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="deck-stats-banner" id="progressScheduleBanner"></div>
+
+        <div class="btn-pair">
+          <button type="button" class="amber-btn" id="btnRunTestNow">🎯 Rozpocznij Test Postępów teraz</button>
+        </div>
+
+        <!-- Active Adaptive Profile Box -->
+        <div id="adaptiveProfileBox"></div>
+
+        <!-- Latest Test Detailed Breakdown -->
+        <div id="latestTestDetailBox"></div>
+
+        <!-- Past Tests History Trend -->
+        <div id="testHistoryBox"></div>
+
+        <hr class="divider" />
+
+        <h3>⚙️ Harmonogram testów i adaptacji</h3>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="setAutoAdapt" checked />
+          <span>Automatycznie dostosowuj poziom, słabsze kategorie i tempo po każdym teście</span>
+        </label>
+
+        <label class="setting-row">
+          <span>Co ile lekcji proponować test okresowy?</span>
+          <select id="setTestEveryLessons">
+            <option value="2">Co 2 lekcje (częsta ocena)</option>
+            <option value="3" selected>Co 3 lekcje (rekomendowane)</option>
+            <option value="5">Co 5 lekcji</option>
+            <option value="0">Tylko ręcznie na żądanie</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <span>Liczba zdań w jednym teście</span>
+          <select id="setTestQuestionCount">
+            <option value="6">6 zdań (~2,5 min — szybki)</option>
+            <option value="8" selected>8 zdań (~3,5 min — optymalny)</option>
+            <option value="10">10 zdań (~4,5 min — dokładny)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
   <!-- ======================== DECKS & CUSTOM PHRASES MODAL ======================== -->
   <div class="modal-backdrop" id="modalDecks" hidden>
     <div class="modal-sheet">
@@ -118,7 +275,12 @@
       <div class="modal-body">
         <div class="deck-stats-banner" id="deckStatsBanner"></div>
 
-        <h3>Kategorie w trasie</h3>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkAutoUnlockPacks" checked />
+          <span>Automatycznie dokładaj kolejną paczkę (+18 wyrażeń) po opanowaniu 65% bieżącej w danej kategorii</span>
+        </label>
+
+        <h3>Kategorie i paczki wyrażeń</h3>
         <div class="chip-grid" id="categoryChips"></div>
 
         <h3>Poziom trudności</h3>
@@ -164,11 +326,21 @@
         <div class="guide-box">
           <strong>🚘 Obsługa bez dotykania ekranu:</strong>
           <ul>
-            <li><strong>Komendy głosowe</strong> (gdy mikrofon słucha): powiedz <code>"repeat"</code> (powtórz), <code>"hint"</code> (podpowiedź), <code>"skip"</code> (dalej) lub <code>"pause"</code> (pauza).</li>
+            <li><strong>Komendy głosowe</strong> (gdy mikrofon słucha): powiedz <code>"repeat"</code>, <code>"hint"</code>, <code>"skip"</code>, <code>"pause"</code> lub <code>"test"</code>.</li>
             <li><strong>Przyciski na kierownicy (Bluetooth):</strong> <code>⏭</code> następne zdanie, <code>⏮</code> powtórz, <code>⏯</code> pauza/wznów.</li>
             <li><strong>Gesty bez patrzenia:</strong> przesuń palcem po ekranie w prawo (dalej), w lewo (powtórz) lub w górę (podpowiedź).</li>
           </ul>
         </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="setAskLessonDuration" checked />
+          <span>Pytaj i proponuj czas lekcji przed naciśnięciem START</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="setAutoPauseForNav" checked />
+          <span>🗺️ Automatycznie wstrzymuj przy komunikatach nawigacji GPS i powtórz zdanie po wznowieniu</span>
+        </label>
 
         <label class="setting-row">
           <span>Akcent lektora i rozpoznawania</span>
@@ -184,8 +356,18 @@
         </label>
 
         <label class="setting-row">
-          <span>Czas na odpowiedź głosową: <strong id="valListenSec">8 s</strong></span>
-          <input type="range" id="setListenSec" min="5" max="13" step="1" value="8" />
+          <span>Czas na namysł przed sygnałem mikrofonu: <strong id="valPreThinkSec">1.2 s</strong></span>
+          <input type="range" id="setPreThinkSec" min="0" max="4" step="0.4" value="1.2" />
+        </label>
+
+        <label class="setting-row">
+          <span>Czas oczekiwania na START wypowiedzi: <strong id="valListenSec">14 s</strong></span>
+          <input type="range" id="setListenSec" min="8" max="24" step="1" value="14" />
+        </label>
+
+        <label class="setting-row">
+          <span>Czekaj po ostatnim słowie (koniec wypowiedzi): <strong id="valPostSilenceSec">3.5 s</strong></span>
+          <input type="range" id="setPostSilenceSec" min="2.0" max="6.0" step="0.5" value="3.5" />
         </label>
 
         <label class="setting-row">
@@ -205,7 +387,7 @@
 
         <hr class="divider" />
 
-        <h3>💾 Kopia zapasowa postępów SRS</h3>
+        <h3>💾 Kopia zapasowa postępów SRS i testów</h3>
         <div class="btn-pair">
           <button type="button" class="secondary-btn" id="btnExportJson">Eksportuj JSON</button>
           <label class="secondary-btn file-btn">

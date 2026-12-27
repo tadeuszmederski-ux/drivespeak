@@ -10,6 +10,12 @@ Aplikacja **PWA** na telefon (**Pixel 9 Pro** / Android / Chrome) oraz komputer 
 - **Powtórki interwałowe SRS (algorytm SM-2 + kolejka śród-sesyjna)**:
   - Trudne lub pominięte zdania wracają automatycznie po ~2,5 minuty jeszcze podczas tej samej trasy.
   - Opanowane zdania wydłużają interwały (`1 dzień → 3 dni → 7+ dni`).
+- **Proponowanie czasu lekcji + licznik trasy**:
+  - Przed ruszeniem aplikacja proponuje optymalną długość lekcji (np. `10`, `15`, `20`, `30 min` lub `Bez limitu`) na podstawie zaległych powtórek SRS oraz wyników ostatniego testu — można wybrać jednym dotknięciem lub odpowiedzieć głosem (`🎙️ Zapytaj mnie głosem`).
+  - Po upływie czasu dokańcza bieżące zdanie i podaje głosowe podsumowanie trasy z opcją `+5 min`.
+- **Okresowy moduł Testu Postępów + automatyczna adaptacja ćwiczeń**:
+  - Co określoną liczbę lekcji (domyślnie co 3 lekcje, a także w dowolnej chwili pod ikoną `🎯`) DriveSpeak proponuje krótki **Test Postępów** (6–10 zdań bez podpowiedzi, łączący sprawdzenie pamięci SRS z nowymi zdaniami `A2–C1`).
+  - Na podstawie wyniku testu aplikacja szacuje mówiony poziom (`A2–C1`), pokazuje progres względem poprzednich testów i **automatycznie dostosowuje ćwiczenia**: zwiększa priorytet słabszych kategorii (`2.6×`), dobiera poziom trudności, tempo lektora EN, czas na odpowiedź, a przy niższym wyniku włącza rozgrzewkę Shadowing i automatyczne podpowiedzi pierwszych słów.
 - **4 sposoby sterowania bez patrzenia na ekran**:
   1. **Zero dotyku**: pełna pętla głosowa działa sama od naciśnięcia `START JAZDY`.
   2. **Komendy głosowe** (gdy mikrofon słucha): powiedz `repeat` (powtórz), `hint` (podpowiedź pierwszych słów), `skip` (następne), `slower` (wolniej) lub `pause` (pauza).
